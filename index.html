@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>侯欢 · 星轨宇宙个人履历</title>
+  <meta name="description" content="侯欢的个人履历网页：2027 届上海大学机械制造及其自动化硕士，横跨半导体、自动化与嵌入式。纯黑深空交互式 3D 粒子星球与极简交互体验。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Sans+SC:wght@300;400;500;700&family=Outfit:wght@300;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="styles.css?v=20261217a">
+</head>
+<body>
+  <!-- 全屏 WebGL2 交互式 3D 粒子星球画布 -->
+  <canvas id="starfield" aria-hidden="true"></canvas>
+  <div class="cosmic-vignette" aria-hidden="true"></div>
+  <div class="orbital-reticle" aria-hidden="true"></div>
+
+  <!-- 顶部极简状态栏 + 高级磁吸液态导航 -->
+  <header class="hud" aria-label="顶部导航">
+    <div class="hud-brand">
+      <button class="brand-mark" type="button" data-goto="0" aria-label="返回启航首屏">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>HOU HUAN</span>
+      </button>
+      <p class="brand-sub mono">PLUTO · 2027 届硕士应届生</p>
+    </div>
+
+    <!-- 顶部磁吸液态导航栏 -->
+    <nav class="hud-nav" id="hud-nav" aria-label="星轨板块导航">
+      <button class="nav-step" type="button" data-dir="-1" aria-label="上一板块" title="上一板块 (←)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </button>
+
+      <div class="nav-track" id="nav-track" role="tablist">
+        <span class="nav-hover-glow" id="nav-hover-glow" aria-hidden="true"></span>
+        <span class="hud-pill" id="hud-pill" aria-hidden="true"></span>
+        <button class="nav-item" type="button" role="tab" data-goto="0" aria-current="page" aria-selected="true"><span>启航</span></button>
+        <button class="nav-item" type="button" role="tab" data-goto="1" aria-selected="false"><span>背景</span></button>
+        <button class="nav-item" type="button" role="tab" data-goto="2" aria-selected="false"><span>项目</span></button>
+        <button class="nav-item" type="button" role="tab" data-goto="3" aria-selected="false"><span>其他</span></button>
+        <button class="nav-item" type="button" role="tab" data-goto="4" aria-selected="false"><span>爱好</span></button>
+        <button class="nav-item" type="button" role="tab" data-goto="5" aria-selected="false"><span>评价</span></button>
+        <span class="nav-progress-rail" aria-hidden="true"><i id="nav-progress-fill"></i></span>
+      </div>
+
+      <button class="nav-step" type="button" data-dir="1" aria-label="下一板块" title="下一板块 (→)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </button>
+    </nav>
+
+    <div class="hud-actions">
+      <button class="hud-btn" type="button" id="inspect-toggle" title="隐藏面板，全屏把玩 3D 粒子星球">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <circle cx="12" cy="12" r="7"></circle>
+          <ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(-24 12 12)"></ellipse>
+        </svg>
+        <span>观星</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 纯净观星模式底部提示条 -->
+  <div class="inspect-banner" role="region" aria-label="纯净观星模式提示">
+    <span>划过星球吹散星尘 · 按住拖拽可 360° 旋转视角</span>
+    <button type="button" id="inspect-exit">返回履历 (ESC)</button>
+  </div>
+
+  <!-- 中央 3D 星轨主舞台：6 个板块，单屏切换无需长卷滑动 -->
+  <main class="orbital-stage" id="orbital-stage">
+
+    <!-- ==================== 00 · 启航 ==================== -->
+    <section class="sector" data-sector="0" data-state="active" aria-label="启航概览">
+      <div class="sector-inner">
+        <div class="hero-stage">
+          <div class="hero-center">
+            <h1 class="hero-name">侯欢</h1>
+            <p class="hero-lede">让每一步都有校验，每个决定都有依据。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 01 · 背景（个人简介 + 教育 + 实习 + 核心成果） ==================== -->
+    <section class="sector" data-sector="1" data-state="next" aria-label="教育背景与实习经历">
+      <div class="sector-inner">
+        <div class="sector-head">
+          <div>
+            <h2 class="sector-title">背景</h2>
+            <p class="sector-sub hero-moved-intro">
+              上海大学机械制造及其自动化硕士，研究方向智能植物工厂，横跨半导体、自动化与嵌入式。做过串口 IAP Bootloader、图片转 SVG 工具、智能驾驶规控仿真、计算图多核调度，以及 COMSOL 多物理场与传输矩阵光学仿真。
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-stage hover-focus-group" id="bg-focus-group">
+          <!-- 左：教育背景 -->
+          <article class="cosmos-card bg-pane hover-focus-item interactive-guard" tabindex="0">
+            <div>
+              <div class="pane-top">
+                <span class="pane-eyebrow">上海大学 · 硕士（211）</span>
+                <span class="pane-date mono">2024.09 – 2027.06</span>
+              </div>
+
+              <div class="school-body">
+                <div>
+                  <h3 class="uni-name">机械制造及其自动化</h3>
+                  <p class="uni-dir">研究方向：<b>智能植物工厂</b>（半导体、自动化与嵌入式交叉）</p>
+                  <div class="gpa-row">
+                    <b>3.5</b>
+                    <span>/ 4.0 GPA</span>
+                    <em>学业奖学金</em>
+                  </div>
+                </div>
+
+                <!-- 研究方向示意：三条交叉轨道汇于一个核心 -->
+                <svg class="cosmic-venn" viewBox="0 0 240 232" role="img" aria-label="研究方向示意：半导体、自动化、嵌入式三条轨道交汇于核心：智能植物工厂">
+                  <defs>
+                    <radialGradient id="cvCore" cx="38%" cy="32%" r="75%">
+                      <stop offset="0" stop-color="#ffffff"/>
+                      <stop offset=".6" stop-color="#eef5ff"/>
+                      <stop offset="1" stop-color="#bcd6f2"/>
+                    </radialGradient>
+                    <radialGradient id="cvHalo">
+                      <stop offset="0" stop-color="#d6e9ff" stop-opacity=".32"/>
+                      <stop offset="1" stop-color="#d6e9ff" stop-opacity="0"/>
+                    </radialGradient>
+                  </defs>
+                  <circle class="cv-ticks" cx="120" cy="120" r="108"/>
+                  <circle class="cv-guide" cx="120" cy="120" r="100"/>
+                  <circle class="cv-guide is-dash" cx="120" cy="120" r="58"/>
+                  <g class="cv-arm is-a">
+                    <g transform="rotate(90 120 120)"><ellipse class="cv-orbit" cx="120" cy="120" rx="92" ry="30"/><ellipse class="cv-comet" cx="120" cy="120" rx="92" ry="30"/></g>
+                    <circle class="cv-end" cx="120" cy="28" r="3"/>
+                    <text class="cv-label" x="120" y="16" text-anchor="middle">半导体</text>
+                  </g>
+                  <g class="cv-arm is-b">
+                    <g transform="rotate(150 120 120)"><ellipse class="cv-orbit" cx="120" cy="120" rx="92" ry="30"/><ellipse class="cv-comet" cx="120" cy="120" rx="92" ry="30"/></g>
+                    <circle class="cv-end" cx="40.3" cy="166" r="3"/>
+                    <text class="cv-label" x="34" y="192" text-anchor="middle">自动化</text>
+                  </g>
+                  <g class="cv-arm is-c">
+                    <g transform="rotate(30 120 120)"><ellipse class="cv-orbit" cx="120" cy="120" rx="92" ry="30"/><ellipse class="cv-comet" cx="120" cy="120" rx="92" ry="30"/></g>
+                    <circle class="cv-end" cx="199.7" cy="166" r="3"/>
+                    <text class="cv-label" x="206" y="192" text-anchor="middle">嵌入式</text>
+                  </g>
+                  <circle class="cv-halo" cx="120" cy="120" r="50"/>
+                  <circle class="cv-pulse" cx="120" cy="120" r="26"/>
+                  <circle class="cv-pulse" cx="120" cy="120" r="26"/>
+                  <circle class="cv-core" cx="120" cy="120" r="29"/>
+                  <text class="cv-core-text" x="120" y="116" text-anchor="middle">智能</text>
+                  <text class="cv-core-text" x="120" y="131" text-anchor="middle">植物工厂</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- 核心成果与荣誉 -->
+              <div class="bg-facts" aria-label="核心成果摘要">
+                <div class="fact-chip">
+                  <i class="chip-kicker mono">AWARD</i>
+                  <b>全国二等奖</b>
+                  <span>华为杯研究生数学建模</span>
+                </div>
+                <div class="fact-chip">
+                  <i class="chip-kicker mono">AWARD</i>
+                  <b>全国三等奖</b>
+                  <span>集创赛</span>
+                </div>
+                <div class="fact-chip">
+                  <i class="chip-kicker mono">PAPER</i>
+                  <b>SCI</b>
+                  <span>二作发表，两篇一作及专利在投</span>
+                </div>
+                <div class="fact-chip">
+                  <i class="chip-kicker mono">LANGUAGE</i>
+                  <b>CET-6 522</b>
+                      <span>英语 · 粤语</span>
+                </div>
+              </div>
+
+            <div class="courses-box">
+              <span class="quiet-meta">主修课程：单片机原理及接口技术 · 嵌入式系统 · 微机原理 · 自动控制原理</span>
+            </div>
+          </article>
+
+          <!-- 右：实习经历 -->
+          <article class="cosmos-card bg-pane hover-focus-item interactive-guard" tabindex="0">
+            <div class="pane-top">
+              <span class="pane-eyebrow">实习经历</span>
+              <span class="pane-date mono">2026</span>
+            </div>
+
+            <ol class="intern-list">
+              <li class="intern-item">
+                <div class="intern-head">
+                  <h4>百睿迪电子科技（上海）</h4>
+                  <span class="intern-date mono">2026.02 – 2026.05</span>
+                </div>
+                <p class="intern-role">嵌入式软件开发实习生</p>
+                <p class="intern-desc">STM32 + FreeRTOS 采集终端：ADC、I2C、串口驱动开发与异常定位</p>
+                <p class="stack-chips"><i>STM32</i><i>FreeRTOS</i><i>ADC</i><i>I2C</i><i>UART</i></p>
+              </li>
+              <li class="intern-item">
+                <div class="intern-head">
+                  <h4>上海上科昕源科技</h4>
+                  <span class="intern-date mono">2026.06 – 2026.08</span>
+                </div>
+                <p class="intern-role">硬件测试实习生</p>
+                <p class="intern-desc">LED 驱动板与传感器接口测试，对照原理图用示波器测 PWM 与通道输出</p>
+                <p class="stack-chips"><i>示波器</i><i>PWM</i><i>原理图</i><i>传感器接口</i></p>
+              </li>
+            </ol>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 02 · 代表项目（3D 轮转舞台） ==================== -->
+    <section class="sector" data-sector="2" data-state="next" aria-label="核心项目轮转展示">
+      <div class="sector-inner">
+        <div class="sector-head">
+          <div>
+            <h2 class="sector-title">代表项目</h2>
+            <p class="sector-sub">要解决什么、怎么做、怎样根据反馈一步步修正</p>
+          </div>
+          <div class="deck-arrows">
+            <button class="circle-arrow" type="button" id="proj-prev" aria-label="上一个项目">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </button>
+            <span class="mono deck-count" id="proj-counter">01 / 06</span>
+            <button class="circle-arrow" type="button" id="proj-next" aria-label="下一个项目">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 项目切换标签 -->
+        <div class="proj-controls">
+          <div class="proj-tabs" role="tablist" aria-label="选择项目">
+            <button class="proj-tab active" type="button" role="tab" aria-selected="true" data-proj-tab="0">
+              <strong>IAP Bootloader</strong>
+              <small>嵌入式 · 固件升级</small>
+            </button>
+            <button class="proj-tab" type="button" role="tab" aria-selected="false" data-proj-tab="1">
+              <strong>svg-transtor</strong>
+              <small>算法 · 工具开发</small>
+            </button>
+            <button class="proj-tab" type="button" role="tab" aria-selected="false" data-proj-tab="2">
+              <strong>规控仿真</strong>
+              <small>控制 · 仿真测试</small>
+            </button>
+            <button class="proj-tab" type="button" role="tab" aria-selected="false" data-proj-tab="3">
+              <strong>DAGShift</strong>
+              <small>华为杯 全国二等奖</small>
+            </button>
+            <button class="proj-tab" type="button" role="tab" aria-selected="false" data-proj-tab="4">
+              <strong>多物理场耦合</strong>
+              <small>COMSOL · 热湿结露</small>
+            </button>
+            <button class="proj-tab" type="button" role="tab" aria-selected="false" data-proj-tab="5">
+              <strong>TMM 光学仿真</strong>
+              <small>传输矩阵 · 光子晶体</small>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3D 轨道卡片轮转舞台 -->
+        <div class="proj-deck-shell" id="proj-deck">
+
+          <!-- 项目 1：STM32 串口 IAP Bootloader -->
+          <article class="cosmos-card proj-card interactive-guard" data-proj="0" data-pos="active">
+            <div class="proj-left">
+              <div>
+                <p class="proj-tag">嵌入式 · 固件升级</p>
+                <h3>STM32 串口 IAP Bootloader</h3>
+                <p class="proj-lead">让现场设备能安全地通过串口升级固件：<mark>任何时刻断电都不变砖</mark>，新固件出问题自动退回旧版。</p>
+              </div>
+              <p class="proj-how">
+                <b>怎么做的</b>STM32F103C8T6 + W25Q64。先把新固件写进外部 Flash 暂存、整包校验，再备份旧版、搬入内部 Flash；看门狗守护试运行，不确认就从备份恢复。
+              </p>
+              <div>
+                <p class="fixes-title">根据反馈修正</p>
+                <ul class="fixes-list">
+                  <li>
+                    <span class="was">接收缓冲大小凭感觉</span>
+                    <span class="now">按停等协议推出 542&nbsp;B，取 2 的幂 1&nbsp;KB</span>
+                  </li>
+                  <li>
+                    <span class="was">上位机超时统一 0.5&nbsp;s</span>
+                    <span class="now">按器件手册最坏擦写时间分别设定</span>
+                  </li>
+                  <li>
+                    <span class="was">默认要外部 Flash</span>
+                    <span class="now">App ≤ 25&nbsp;KB 时内部 A/B 双槽即可，省一颗芯片</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="proj-right">
+              <div class="model-view" data-model="iap" role="img" aria-label="STM32F103 与 W25Q64 电路板示意模型：串口和 SPI 数据流动，Flash 分区写入"></div>
+              <div class="evidence-box">
+                <p class="evidence-title">面试被追问后，数据链路逐段补上校验</p>
+                <ol class="verify-chain">
+                  <li style="--i:0"><b>串口 → RAM</b><span>帧 CRC32 + 重传</span></li>
+                  <li style="--i:1"><b>RAM → 外部 Flash</b><span>每包读回比对，错则回退到 4&nbsp;KB 检查点</span></li>
+                  <li style="--i:2"><b>断电续传</b><span>先重算已落盘部分的 CRC</span></li>
+                  <li style="--i:3"><b>外部 → 内部</b><span>边读边算源端 CRC，失败重试再回滚</span></li>
+                  <li style="--i:4"><b>镜像身份</b><span>构建时写入尾部描述块：长度、CRC、硬件 ID</span></li>
+                </ol>
+              </div>
+              <div class="kpi-grid">
+                <div class="kpi-card">
+                  <b data-count="10 / 10">10 / 10</b>
+                  <span>故障注入测试通过</span>
+                </div>
+                <div class="kpi-card">
+                  <b data-count="2 个">2 个</b>
+                  <span>真实缺陷被测出并修复</span>
+                </div>
+                <div class="kpi-card">
+                  <b data-count="8.0 KB">8.0 KB</b>
+                  <span>仍在 16&nbsp;KB 分区内</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 项目 2：svg-transtor -->
+          <article class="cosmos-card proj-card interactive-guard" data-proj="1" data-pos="next">
+            <div class="proj-left">
+              <div>
+                <p class="proj-tag">算法 · 工具开发</p>
+                <h3>svg-transtor 图片转可编辑 SVG</h3>
+                <p class="proj-lead"><mark>3 个图形组成的图，就该输出 3 个图形</mark>：补全被遮挡的形状、推断层序，让 SVG 真正能编辑。</p>
+              </div>
+              <p class="proj-how">
+                <b>怎么做的</b>先描摹颜色区域与轮廓，整理成可见场景；再对每个区域提出圆、椭圆、矩形等形状假设，按证据和描述长度选择，并由遮挡关系拓扑排序出层序；最后白底、黑底各渲染一次整图验算，不一致就整体退回。
+              </p>
+              <div>
+                <p class="fixes-title">根据反馈修正</p>
+                <ul class="fixes-list">
+                  <li>
+                    <span class="was">误补 4/20，逐个查原因</span>
+                    <span class="now">加边归属、曲线判别、整图验算三道保险</span>
+                  </li>
+                  <li>
+                    <span class="was">reveal 只有 0.17</span>
+                    <span class="now">根因是层序错，改为形状与层序联合推断</span>
+                  </li>
+                  <li>
+                    <span class="was">“补一部分”与“凭空造”算同一种错</span>
+                    <span class="now">评测分成对 / 部分 / 错三类</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="proj-right">
+              <div class="model-view" data-model="svg" role="img" aria-label="位图转分层 SVG 的爆炸视图示意：矩形、圆、椭圆分层，被遮挡部分虚线补全"></div>
+              <div class="evidence-box">
+                <p class="evidence-title">随机场景 reveal（移走遮挡物后还原正确的比例）</p>
+                <div class="metric-bars">
+                  <div class="metric-bar" style="--i:0">
+                    <span class="label">描摹基线</span>
+                    <span class="track"><i class="fill" style="--w: 16%;"></i></span>
+                    <b data-count="0.16">0.16</b>
+                  </div>
+                  <div class="metric-bar" style="--i:1">
+                    <span class="label">第一版补全</span>
+                    <span class="track"><i class="fill" style="--w: 17%;"></i></span>
+                    <b data-count="0.17">0.17</b>
+                  </div>
+                  <div class="metric-bar" style="--i:2">
+                    <span class="label">联合推断层序</span>
+                    <span class="track"><i class="fill hi" style="--w: 89%;"></i></span>
+                    <b data-count="0.89">0.89</b>
+                  </div>
+                  <div class="metric-bar" style="--i:3">
+                    <span class="label">参考上限</span>
+                    <span class="track"><i class="fill" style="--w: 96%;"></i></span>
+                    <b data-count="0.96">0.96</b>
+                  </div>
+                </div>
+              </div>
+              <div class="kpi-grid">
+                <div class="kpi-card">
+                  <b>4/20 → 1/12</b>
+                  <span>误补比例</span>
+                </div>
+                <div class="kpi-card">
+                  <b>2 → 26</b>
+                  <span>30 个场景中类型正确数</span>
+                </div>
+                <div class="kpi-card">
+                  <b data-count="6 px">6 px</b>
+                  <span>封口越界上限（原 35&nbsp;px）</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 项目 3：智能驾驶规控仿真与场景测试 -->
+          <article class="cosmos-card proj-card interactive-guard" data-proj="2" data-pos="hidden">
+            <div class="proj-left">
+              <div>
+                <p class="proj-tag">控制 · 仿真测试</p>
+                <h3>智能驾驶规控仿真与场景测试</h3>
+                <p class="proj-lead">先在仿真里把控制算法和危险场景测透：<mark>跟得准、刹得及时、绕得过去</mark>。</p>
+              </div>
+              <p class="proj-how">
+                <b>怎么做的</b>CarSim–Simulink 联合仿真做横纵向控制，对比 Pure Pursuit、Stanley、LQR、MPC；ACC 用定时距 + PID；CARLA 中 Frenet 多项式采样规划，速度规划转成 QP 用 OSQP 求解；ScenarioRunner 批量跑场景。
+              </p>
+              <div>
+                <p class="fixes-title">根据反馈修正</p>
+                <ul class="fixes-list">
+                  <li>
+                    <span class="was">四种跟踪算法各说各好</span>
+                    <span class="now">同一工况、同一指标对比后再选型</span>
+                  </li>
+                  <li>
+                    <span class="was">修好一个场景就收工</span>
+                    <span class="now">每次改动 300 组全量回归</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="proj-right">
+              <div class="model-view" data-model="adas" role="img" aria-label="道路场景示意模型：自车用 Frenet 候选轨迹做双移线，绕过前方静止障碍"></div>
+              <div class="evidence-box">
+                <p class="evidence-title">每次修改都走完这个闭环</p>
+                <ol class="verify-chain">
+                  <li style="--i:0"><b>批量运行</b><span>12 类场景、300 组用例</span></li>
+                  <li style="--i:1"><b>汇总失败</b><span>按车速、距离、切入时机归类</span></li>
+                  <li style="--i:2"><b>单例复现</b><span>ACC 旁车切入时制动过晚</span></li>
+                  <li style="--i:3"><b>归因调整</b><span>定时距与响应阈值</span></li>
+                  <li style="--i:4"><b>全量回归</b><span>300 组重跑，确认无新失败</span></li>
+                </ol>
+              </div>
+              <div class="kpi-grid">
+                <div class="kpi-card">
+                  <b data-count="≤ 0.2 m">≤ 0.2 m</b>
+                  <span>80&nbsp;km/h 双移线横向误差（MPC）</span>
+                </div>
+                <div class="kpi-card">
+                  <b data-count="< 20 ms">&lt; 20 ms</b>
+                  <span>单帧规划耗时</span>
+                </div>
+                <div class="kpi-card">
+                  <b data-count="300 组">300 组</b>
+                  <span>12 类场景用例</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 项目 4：DAGShift -->
+          <article class="cosmos-card proj-card interactive-guard" data-proj="3" data-pos="hidden">
+            <div class="proj-left">
+              <div>
+                <p class="proj-tag">华为杯 全国二等奖</p>
+                <h3>DAGShift 计算图多核调度</h3>
+                <p class="proj-lead">把神经网络计算图分给 2 到 5 个计算核，让它整体更快跑完；<mark>100 个案例，每例 600&nbsp;s 内求解</mark>。</p>
+              </div>
+              <p class="proj-how">
+                <b>怎么做的</b>收缩 COPY 路径得到计算 DAG；问题一用分量装箱与层带构造初解再局部改进，问题二、三用多起点列表调度、关键链改进与核内重排；用按工作量计费的虚拟时钟控制预算，结果可复现。
+              </p>
+              <div>
+                <p class="fixes-title">根据反馈修正</p>
+                <ul class="fixes-list">
+                  <li>
+                    <span class="was">格式合法却会死锁</span>
+                    <span class="now">结构预筛与完整执行评估分开检查</span>
+                  </li>
+                  <li>
+                    <span class="was">按墙钟停止，结果随机器忙闲变化</span>
+                    <span class="now">改用虚拟时钟，同样输入同样结果</span>
+                  </li>
+                  <li>
+                    <span class="was">自写评估器可能算错</span>
+                    <span class="now">100 例 × 13 类方案与官方结果逐项一致</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="proj-right">
+              <div class="model-view" data-model="dag" role="img" aria-label="5 核调度 3D 甘特图示意：任务块沿时间轴依次执行"></div>
+              <div class="evidence-box">
+                <p class="evidence-title">问题三平均加速比（相对无 Cache 单核）</p>
+                <div class="metric-bars">
+                  <div class="metric-bar" style="--i:0">
+                    <span class="label">2 核</span>
+                    <span class="track"><i class="fill" style="--w: 46%;"></i></span>
+                    <b data-count="2.30×">2.30×</b>
+                  </div>
+                  <div class="metric-bar" style="--i:1">
+                    <span class="label">3 核</span>
+                    <span class="track"><i class="fill" style="--w: 66.2%;"></i></span>
+                    <b data-count="3.31×">3.31×</b>
+                  </div>
+                  <div class="metric-bar" style="--i:2">
+                    <span class="label">4 核</span>
+                    <span class="track"><i class="fill" style="--w: 83%;"></i></span>
+                    <b data-count="4.15×">4.15×</b>
+                  </div>
+                  <div class="metric-bar" style="--i:3">
+                    <span class="label">5 核</span>
+                    <span class="track"><i class="fill hi" style="--w: 98.2%;"></i></span>
+                    <b data-count="4.91×">4.91×</b>
+                  </div>
+                </div>
+              </div>
+              <div class="kpi-grid">
+                <div class="kpi-card">
+                  <b data-count="100 / 100">100 / 100</b>
+                  <span>三问均在 600&nbsp;s 内完成</span>
+                </div>
+                <div class="kpi-card">
+                  <b data-count="4.91×">4.91×</b>
+                  <span>问题三 5 核平均加速</span>
+                </div>
+                <div class="kpi-card">
+                  <b data-count="1500 份">1500 份</b>
+                  <span>方案哈希逐份核对</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 项目 5：COMSOL 智能温室热-流-湿-结露耦合建模 -->
+          <article class="cosmos-card proj-card interactive-guard" data-proj="4" data-pos="hidden">
+            <div class="proj-left">
+              <div>
+                <p class="proj-tag">COMSOL · 多物理场仿真</p>
+                <h3>智能温室热-流-湿-结露耦合建模</h3>
+                <p class="proj-lead">面向智能植物工厂夜间结露与能耗，用 COMSOL + MATLAB LiveLink 建立<mark>可复现的热-流-湿-结露耦合基线</mark>，量化评估光谱亲水镀膜收益。</p>
+              </div>
+              <p class="proj-how">
+                <b>怎么做的</b>参数化构建 6.0×3.5&nbsp;m 人字顶温室（3,703 单元），顺序耦合稳态浮力层流、传热与 6&nbsp;h 瞬态湿传递及屋面结露；用 fzero 求解对流、太阳吸收与长波辐射平衡，脚本对比素玻璃与光谱亲水膜。
+              </p>
+              <div>
+                <p class="fixes-title">根据反馈修正</p>
+                <ul class="fixes-list">
+                  <li>
+                    <span class="was">屋面温度给经验常数</span>
+                    <span class="now">联立对流与长波辐射反推等效温</span>
+                  </li>
+                  <li>
+                    <span class="was">手动点选难以复现</span>
+                    <span class="now">LiveLink 全流程参数化脚本构建</span>
+                  </li>
+                  <li>
+                    <span class="was">只看云图缺数值验收</span>
+                    <span class="now">写入 35 项自动化断言逐项校验</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="proj-right">
+              <div class="model-view" data-model="greenhouse" role="img" aria-label="COMSOL 单跨人字顶温室 3D 示意模型：有限元网格、左冷右热双涡旋流线、低进高排风束、悬浮亲水膜结露与长波辐射波纹"></div>
+              <div class="evidence-box">
+                <p class="evidence-title">多物理场顺序耦合与验收链路（标定与设定膜参基线）</p>
+                <ol class="verify-chain">
+                  <li style="--i:0"><b>参数化网格</b><span>6.0×3.5&nbsp;m 人字顶，3,703 单元（均质 0.79）</span></li>
+                  <li style="--i:1"><b>稳态热-流</b><span>低进 0.08&nbsp;m/s、高排风，形成左冷右热双涡旋</span></li>
+                  <li style="--i:2"><b>辐射平衡</b><span>亲水膜 ε<sub>LW</sub> 由 0.84 降至 0.45，屋面 +0.80&nbsp;K</span></li>
+                  <li style="--i:3"><b>6 h 结露</b><span>累积结露 0.404 → 0.328&nbsp;kg/m（降幅 18.8%）</span></li>
+                  <li style="--i:4"><b>自动校验</b><span>基线 14 + 湿结露 12 + 镀膜 9，35 / 35 通过</span></li>
+                </ol>
+              </div>
+              <div class="kpi-grid">
+                <div class="kpi-card">
+                  <b data-count="−18.8%">−18.8%</b>
+                  <span>6&nbsp;h 累积结露降幅</span>
+                </div>
+                <div class="kpi-card">
+                  <b data-count="+0.80 K">+0.80 K</b>
+                  <span>夜间屋面等效温升</span>
+                </div>
+                <div class="kpi-card">
+                  <b data-count="35 / 35">35 / 35</b>
+                  <span>自动化数值断言通过</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 项目 6：TMM 半透明光伏非周期光子晶体建模 -->
+          <article class="cosmos-card proj-card interactive-guard" data-proj="5" data-pos="prev">
+            <div class="proj-left">
+              <div>
+                <p class="proj-tag">传输矩阵法 · 微纳光学</p>
+                <h3>半透明光伏非周期光子晶体建模</h3>
+                <p class="proj-lead">复现 <em>Nature Communications</em> 2025 半透明 OPV 光学调控方案，在可见光高透与近红外捕光间<mark>定量拆分 23 层薄膜能流分布</mark>。</p>
+              </div>
+              <p class="proj-how">
+                <b>怎么做的</b>在 MATLAB 中实现 300–1000&nbsp;nm 相干传输矩阵法（2×2 特征矩阵递推），逆向恢复边界场并用 Poynting 矢量逐层拆分寄生吸收与活性层净吸收；联动 ASTM G173 光谱计算 AVT 与光学极限 J<sub>sc</sub>，经 LiveLink 自动生成 3 组 COMSOL 截面工程。
+              </p>
+              <div>
+                <p class="fixes-title">根据反馈修正</p>
+                <ul class="fixes-list">
+                  <li>
+                    <span class="was">单层 TeO<sub>2</sub> 增透损电流</span>
+                    <span class="now">17 层渐宽 LiF/TeO<sub>2</sub> 构建 NIR 阻带</span>
+                  </li>
+                  <li>
+                    <span class="was">总吸收混杂寄生损耗</span>
+                    <span class="now">Poynting 能流逐层剥离净吸收</span>
+                  </li>
+                  <li>
+                    <span class="was">手动搭 23 层易出错</span>
+                    <span class="now">脚本联动生成 COMSOL 截面与插值</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="proj-right">
+              <div class="model-view" data-model="tmm" role="img" aria-label="23 层半透明 OPV 与 17 层非周期 LiF/TeO₂ 光子晶体 3D 示意模型：可见光透射波穿透阵列，近红外阻带波反射回 60 nm 活性层"></div>
+              <div class="evidence-box">
+                <p class="evidence-title">60&nbsp;nm 活性层 · 三结构光学极限 J<sub>sc</sub> 对比（mA/cm²）</p>
+                <div class="metric-bars is-tmm">
+                  <div class="metric-bar" style="--i:0">
+                    <span class="label">11&nbsp;nm 裸 Ag</span>
+                    <span class="track"><i class="fill" style="--w: 79.4%;"></i></span>
+                    <b data-count="15.87">15.87</b>
+                  </div>
+                  <div class="metric-bar" style="--i:1">
+                    <span class="label">+40&nbsp;nm TeO<sub>2</sub></span>
+                    <span class="track"><i class="fill" style="--w: 62%;"></i></span>
+                    <b data-count="12.39">12.39</b>
+                  </div>
+                  <div class="metric-bar" style="--i:2">
+                    <span class="label">+17 层 ABPF</span>
+                    <span class="track"><i class="fill hi" style="--w: 87.3%;"></i></span>
+                    <b data-count="17.45">17.45</b>
+                  </div>
+                </div>
+                <p class="evidence-foot">700–900&nbsp;nm 阻带将近红外折返活性层（峰吸收 &gt; 90%）；三结构 AVT 为 42.5% / 57.8% / 54.9%，ABPF 光谱 RMSE 0.055（解析 n/k，光学上限）。</p>
+              </div>
+              <div class="kpi-grid">
+                <div class="kpi-card">
+                  <b data-count="54.9%">54.9%</b>
+                  <span>ABPF 可见光 AVT</span>
+                </div>
+                <div class="kpi-card">
+                  <b data-count="17.45">17.45</b>
+                  <span>光学 J<sub>sc</sub> (mA/cm²)</span>
+                </div>
+                <div class="kpi-card">
+                  <b>&lt; 10<sup>−10</sup></b>
+                  <span>能量闭合误差</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 03 · 其他经历（两次国际会议全英文报告 + 开源实践；三层阶梯纵深叠卡） ==================== -->
+    <section class="sector" data-sector="3" data-state="next" aria-label="其他经历：学术交流与开源实践">
+      <div class="sector-inner">
+        <div class="sector-head">
+          <div>
+            <h2 class="sector-title">其他经历</h2>
+            <p class="sector-sub">两场国际会议的全英文报告，和开源社区的一取一还</p>
+          </div>
+          <div class="deck-arrows">
+            <button class="circle-arrow" type="button" id="xp-prev" aria-label="上一项经历">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </button>
+            <span class="mono deck-count" id="xp-counter">01 / 03</span>
+            <button class="circle-arrow" type="button" id="xp-next" aria-label="下一项经历">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="xp-deck-wrap interactive-guard" id="xp-deck" aria-label="其他经历三层叠卡，滚轮或点击切换">
+          <div class="xp-deck-stage">
+            <!-- 1 · 中瑞 -->
+            <article class="xp-card" data-xp="0" data-rel="0">
+              <button class="xp-peek" type="button" tabindex="-1" aria-label="切换到第 1 项：中瑞国际产学研合作会议">
+                <span class="xp-peek-left">
+                  <em class="xp-peek-idx mono">01</em>
+                  <span class="xp-peek-sep"></span>
+                  <strong class="xp-peek-title">中瑞国际产学研合作会议</strong>
+                </span>
+                <span class="xp-peek-right">
+                  <span class="xp-peek-tag mono">2026.09 · ORAL · EN</span>
+                  <span class="xp-peek-arrow">↗</span>
+                </span>
+              </button>
+              <div class="xp-body">
+                <div class="xp-text">
+                  <p class="xp-meta">
+                    <span class="xp-meta-idx mono">01 / 03</span>
+                    <i>·</i>
+                    <span class="mono">2026.09</span>
+                    <i>·</i>
+                    <span class="xp-badge mono">ORAL · EN</span>
+                  </p>
+                  <div class="xp-mid">
+                    <h3 class="xp-title">中瑞国际产学研合作会议</h3>
+                    <p class="xp-paper" lang="en">AI-Controlled LED Light Recipes for Targeted Flavor Enhancement of Fruits and Vegetables in Protected Agriculture: Technology Industrialization</p>
+                  </div>
+                  <p class="xp-tags"><i>AI 闭环调控</i><i>多通道 LED 光配方</i><i>智能控制产业化</i></p>
+                </div>
+                <div class="model-view" data-model="led" role="img" aria-label="三维示意：神经网络悬浮在多通道 LED 阵列上方，根据传感器反馈实时调节各通道光强"></div>
+              </div>
+            </article>
+
+            <!-- 2 · 中日 -->
+            <article class="xp-card" data-xp="1" data-rel="1">
+              <button class="xp-peek" type="button" tabindex="0" aria-label="切换到第 2 项：中日半导体学术交流会议">
+                <span class="xp-peek-left">
+                  <em class="xp-peek-idx mono">02</em>
+                  <span class="xp-peek-sep"></span>
+                  <strong class="xp-peek-title">中日半导体学术交流会议</strong>
+                </span>
+                <span class="xp-peek-right">
+                  <span class="xp-peek-tag mono">2025.09 · ORAL · EN</span>
+                  <span class="xp-peek-arrow">↗</span>
+                </span>
+              </button>
+              <div class="xp-body" aria-hidden="true">
+                <div class="xp-text">
+                  <p class="xp-meta">
+                    <span class="xp-meta-idx mono">02 / 03</span>
+                    <i>·</i>
+                    <span class="mono">2025.09</span>
+                    <i>·</i>
+                    <span class="xp-badge mono">ORAL · EN</span>
+                  </p>
+                  <div class="xp-mid">
+                    <h3 class="xp-title">中日半导体学术交流会议</h3>
+                    <p class="xp-paper" lang="en">Efficient Organic Solar Cells using a UVO Treated Molecular Metal Oxide Cluster Thin Film as a Hole-Transporting Layer</p>
+                  </div>
+                  <p class="xp-tags"><i>UV-O₃ 表面处理</i><i>金属氧化物团簇薄膜</i><i>空穴传输层</i></p>
+                </div>
+                <div class="model-view" data-model="uvo" role="img" aria-label="三维示意：紫外灯扫过金属氧化物团簇空穴传输层，随后功能层与电极依次叠上"></div>
+              </div>
+            </article>
+
+            <!-- 3 · 开源 -->
+            <article class="xp-card" data-xp="2" data-rel="2">
+              <button class="xp-peek" type="button" tabindex="0" aria-label="切换到第 3 项：开源实践">
+                <span class="xp-peek-left">
+                  <em class="xp-peek-idx mono">03</em>
+                  <span class="xp-peek-sep"></span>
+                  <strong class="xp-peek-title">开源实践</strong>
+                </span>
+                <span class="xp-peek-right">
+                  <span class="xp-peek-tag mono">GitHub · OPEN SOURCE</span>
+                  <span class="xp-peek-arrow">↗</span>
+                </span>
+              </button>
+              <div class="xp-body" aria-hidden="true">
+                <div class="xp-text">
+                  <p class="xp-meta">
+                    <span class="xp-meta-idx mono">03 / 03</span>
+                    <i>·</i>
+                    <span class="mono">GitHub</span>
+                    <i>·</i>
+                    <span class="xp-badge mono">OPEN SOURCE</span>
+                  </p>
+                  <div class="xp-mid">
+                    <h3 class="xp-title">开源实践</h3>
+                    <p class="xp-paper is-cn">从社区里找工具，改好了，再还给社区。</p>
+                    <ol class="xp-steps">
+                      <li><b>找</b><span>遇到问题，先去开源社区找现成的轮子</span></li>
+                      <li><b>改</b><span>读懂源码，按自己的场景补短板、做优化</span></li>
+                      <li><b>还</b><span>把通用的部分做成工具开源，供社区使用</span></li>
+                    </ol>
+                  </div>
+                  <p class="xp-tags is-code"><i>dagshift</i><i>figurebridge</i><i>lueflow</i></p>
+                </div>
+                <div class="model-view" data-model="oss" role="img" aria-label="三维示意：从社区的仓库阵列中取出一份，在工作台上改进，再作为新工具放回社区"></div>
+              </div>
+            </article>
+
+          </div>
+
+          <div class="xp-rail" aria-label="切换其他经历卡片">
+            <div class="xp-rail-dots">
+              <button class="xp-rail-dot" type="button" aria-label="查看第 1 项：中瑞国际产学研合作会议"></button>
+              <button class="xp-rail-dot" type="button" aria-label="查看第 2 项：中日半导体学术交流会议"></button>
+              <button class="xp-rail-dot" type="button" aria-label="查看第 3 项：开源实践"></button>
+            </div>
+            <div class="scroll-cue xp-scroll-cue" aria-hidden="true" title="上下滑动或点击后层卡片切换">
+              <span class="scroll-cue-pill"><i></i></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 04 · 兴趣爱好（零点击双区滑动 3D 叠层卡片 + 悬停突显星环画廊） ==================== -->
+    <section class="sector" data-sector="4" data-state="next" aria-label="兴趣爱好星环画廊">
+      <div class="sector-inner">
+        <div class="sector-head">
+          <div>
+            <h2 class="sector-title">兴趣爱好</h2>
+            <p class="sector-sub">工作之外的我</p>
+          </div>
+        </div>
+
+        <div class="life-stage">
+          <!-- 左侧：3D 纵向叠层兴趣卡组（支持鼠标直接滚轮/拖拽滑动切换 4 个爱好，自带微光呼吸与上下叠边提示） -->
+          <div class="story-deck-wrap interactive-guard" id="story-deck-wrap" aria-label="兴趣主题滑动卡组">
+            <div class="story-deck-stage" id="story-deck-stage"></div>
+            <div class="story-deck-rail" aria-hidden="true">
+              <div class="story-rail-dots" id="story-rail-dots"></div>
+              <div class="scroll-cue" title="上下滑动切换爱好">
+                <span class="scroll-cue-pill"><i></i></span>
+                <span class="scroll-cue-chevrons">
+                  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右侧：3D 星环照片流（支持鼠标悬停 3D 抬升流光突显 + 滚轮/拖拽滑动切换图片） -->
+          <div class="gallery-wrap interactive-guard" id="gallery-wrap" aria-label="照片滑动画廊">
+            <div class="coverflow-stage" id="coverflow-stage" aria-label="3D 旋转照片展示"></div>
+            <div class="gallery-bar">
+              <div class="gallery-dots" id="gallery-dots"></div>
+              <span class="gallery-swipe-hint" aria-hidden="true">
+                <i class="swipe-dot"></i>
+                <span class="mono" id="gallery-counter">01 / 03</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 05 · 自我评价与联系（鼠标悬停即时聚焦） ==================== -->
+    <section class="sector" data-sector="5" data-state="next" aria-label="自我评价与联系方式">
+      <div class="sector-inner">
+        <div class="sector-head">
+          <div>
+            <h2 class="sector-title">自我评价</h2>
+            <p class="sector-sub">交叉背景，持续学习，用工具把事情做扎实</p>
+          </div>
+        </div>
+
+        <div class="about-grid hover-focus-group" id="about-grid">
+          <article class="cosmos-card about-card hover-focus-item interactive-guard" tabindex="0">
+            <span class="about-num mono">01</span>
+            <h3>交叉背景</h3>
+            <p class="about-line">器件 · 结构 · 控制 · 代码</p>
+          </article>
+
+          <article class="cosmos-card about-card hover-focus-item interactive-guard" tabindex="0">
+            <span class="about-num mono">02</span>
+            <h3>热爱探索新领域</h3>
+            <p class="about-line">每个项目，都是新的领域</p>
+          </article>
+
+          <article class="cosmos-card about-card hover-focus-item interactive-guard" tabindex="0">
+            <span class="about-num mono">03</span>
+            <h3>搭建高效工作流</h3>
+            <p class="about-line">重复的事，交给机器</p>
+          </article>
+
+          <article class="cosmos-card about-card hover-focus-item interactive-guard" tabindex="0">
+            <span class="about-num mono">04</span>
+            <h3>整理知识体系</h3>
+            <p class="about-line">做过能复盘，学过能复用</p>
+          </article>
+
+          <article class="cosmos-card about-card hover-focus-item interactive-guard" tabindex="0">
+            <span class="about-num mono">05</span>
+            <h3>喜欢追根溯源</h3>
+            <p class="about-line">知其然，更想知其所以然</p>
+          </article>
+        </div>
+
+        <div class="about-footer-bar">
+          <p class="closing-motto">做事讲依据：<em>结论要有数据，修改要有回归。</em></p>
+          <div class="contact-actions">
+            <button class="pill-btn primary" type="button" data-copy="houpluto@gmail.com">复制邮箱</button>
+            <button class="pill-btn secondary" type="button" data-goto="0">回到起点 ↻</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 高清照片全屏灯箱 -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="照片高清浏览" hidden>
+    <span class="lb-count" id="lb-count">01 / 16</span>
+    <figure>
+      <img id="lb-img" src="img/diving.jpg" alt="">
+      <figcaption id="lb-caption"></figcaption>
+    </figure>
+    <button class="lb-btn lb-close" type="button" id="lb-close" aria-label="关闭灯箱">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"></path>
+      </svg>
+    </button>
+    <button class="lb-btn lb-prev" type="button" id="lb-prev" aria-label="上一张照片">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+    </button>
+    <button class="lb-btn lb-next" type="button" id="lb-next" aria-label="下一张照片">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- 轻提示 Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="app.js?v=20261217a"></script>
+</body>
+</html>
